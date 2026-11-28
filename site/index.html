@@ -77,10 +77,72 @@
         <article id="detection-response"><svg class="workflow-icon" viewBox="0 0 32 32" aria-hidden="true" width="32" height="32"><path d="M16 2 28 7v9c0 7-12 14-12 14S4 23 4 16V7ZM8 16h5l2-5 3 10 2-5h5"/></svg><p class="label">Detection &amp; response</p><h3>Detections and response</h3><p>Schedule graph queries as detections, send alerts and inspect configuration changes. Supported responses require human approval.</p><a href="https://docs.vulngraph.ai/use-cases/detection-response/">Detection and response guide</a></article>
       </div>
     </section>
-    <section class="control-section" id="architecture" aria-labelledby="control-title">
-      <div class="wrap control-grid">
-        <div class="control-intro"><h2 id="control-title">Running Vulngraph</h2><p>Go services and a React UI, backed by PostgreSQL and ClickHouse. LadybugDB provides graph traversal. Docker Compose is available for evaluation; the Helm chart supports Kubernetes deployments.</p><a class="text-link" href="https://docs.vulngraph.ai/architecture/">Architecture documentation</a></div>
-        <div class="principles"><div><h3>Collection and correlation</h3><p>Connectors collect inventory with read-only grants. Correlation rules derive relationships from resource metadata. Scheduled syncs and supported triggers update the inventory; freshness depends on source coverage and job completion.</p><a href="https://docs.vulngraph.ai/security-hardening/">Security model</a></div><div><h3>UI, REST and MCP</h3><p>Inventory, correlation, posture checks and scoring run without an LLM. Optional model features provide explanations and action proposals. Supported state-changing responses require human approval.</p><a href="https://docs.vulngraph.ai/agent-access/">Agent access and AI</a></div><div><h3>Resource requirements</h3><p>The sizing guide records tested data volumes, concurrency, CPU, memory and remaining limits. Start from the relevant workload and benchmark your own environment.</p><a href="https://docs.vulngraph.ai/performance/sizing/">Benchmarks and sizing</a></div></div>
+    <section class="control-section architecture" id="architecture" aria-labelledby="arch-title">
+      <div class="wrap">
+        <div class="section-heading"><div><h2 id="arch-title">Architecture</h2></div><p>One Go binary with Postgres and ClickHouse. Collection, correlation, checks and scoring are deterministic and need no model. A model, if you add one, can propose; a person approves.</p></div>
+        <figure class="arch" aria-labelledby="arch-caption">
+          <div class="arch-grid">
+            <div class="zone-in">
+              <p class="zone-label">1 · Sources</p>
+              <ul class="sources" aria-label="Supported sources">
+                <li><b>AWS</b><span>Cloud</span></li>
+                <li><b>GCP</b><span>Cloud</span></li>
+                <li><b>Azure</b><span>Cloud</span></li>
+                <li><b>Kubernetes</b><span>Clusters</span></li>
+                <li><b>GitHub</b><span>Repositories</span></li>
+                <li><b>Okta</b><span>Identity</span></li>
+                <li><b>Google Workspace</b><span>Identity</span></li>
+              </ul>
+              <p class="zone-note">Read-only API calls with the grants you give each connector.</p>
+            </div>
+            <div class="boundary">
+              <p class="zone-label accent">Your infrastructure · self-hosted</p>
+              <div class="b-grid">
+                <ol class="core" aria-label="Deterministic pipeline, no LLM required">
+                  <li class="band"><span class="num">2</span><div><h3>Collectors <em>worker pod</em></h3><p>Scheduled full syncs plus supported webhook triggers. Every field change is written to an append-only change log.</p></div></li>
+                  <li class="band truth"><span class="num">3</span><div><h3>ClickHouse <em>source of truth</em></h3><p>Assets, every graph edge, findings, change history and audit events. Postgres holds users, connectors and jobs.</p></div></li>
+                  <li class="band"><span class="num">4</span><div><h3>Correlate and score <em>worker pod</em></h3><p>Rules derive internet exposure, role assumption, package use and other relationships. Each finding gets a 0&ndash;100 score from blast radius, exploitability and graph context.</p></div></li>
+                  <li class="band"><span class="num">5</span><div><h3>LadybugDB graph <em>in memory</em></h3><p>A disposable projection, rebuilt from ClickHouse on every correlation sweep. Serve reads it over RPC and falls back to ClickHouse traversal.</p></div></li>
+                </ol>
+                <div class="outs">
+                  <p class="zone-label">6 · Interfaces</p>
+                  <ul aria-label="Interfaces">
+                    <li><b>Web UI</b><span>embedded in the binary</span></li>
+                    <li><b>REST and OpenAPI</b><span>same surface as the UI</span></li>
+                    <li><b>Read-only Cypher</b><span>write queries rejected</span></li>
+                    <li><b>MCP endpoint</b><span>scoped API keys</span></li>
+                  </ul>
+                </div>
+              </div>
+              <div class="optional">
+                <p class="zone-label dim">Optional &middot; only when you configure a model</p>
+                <ol class="path" aria-label="Optional model, approval and execution path">
+                  <li class="llm"><h3>Model, hosted or local</h3><p><strong>Can</strong> explain a finding, turn a question into read-only Cypher and propose an action.</p><p><strong>Cannot</strong> run an action or approve its own proposal.</p></li>
+                  <li class="gate"><h3>Human approval gate</h3><p>A person approves every state-changing action. API keys cannot approve. Destructive actions also need a second admin&rsquo;s grant.</p></li>
+                  <li class="exec"><h3>Executor</h3><p>Admin only. Runs the approved fix synchronously and writes it to the audit log. Only read-only <code>observe</code> actions run without a person.</p></li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <div class="outside">
+            <p class="zone-label dim">Outside the box</p>
+            <ul aria-label="Outbound connections">
+              <li><b>api.osv.dev</b><span>package ecosystem, name, version (default)</span></li>
+              <li><b>crt.sh</b><span>monitored domains (default)</span></li>
+              <li><b>CISA KEV, EPSS</b><span>plain GETs, no data sent</span></li>
+              <li class="opt"><b>LLM provider</b><span>finding, asset and graph context; only if configured</span></li>
+            </ul>
+            <p class="zone-note">No usage telemetry. <code>OFFLINE_MODE</code> turns off every call that has a switch. <a href="https://docs.vulngraph.ai/configuration/#network-egress">Full egress list</a></p>
+          </div>
+          <figcaption id="arch-caption">Data flow, simplified. Coverage depends on the connector; see <a href="https://docs.vulngraph.ai/capabilities/">capabilities</a> and <a href="https://docs.vulngraph.ai/known-limitations/">limitations</a>.</figcaption>
+        </figure>
+        <div class="boundaries">
+          <article><h3>Read-only by default</h3><p>Connectors start read-only. Live cloud reads and every state-changing action are admin-gated.</p></article>
+          <article><h3>Isolated disk reads</h3><p>Opt-in per connector. The Helm chart runs the reader in its own pod, without the master key, LLM key or cloud identity.</p></article>
+          <article><h3>Compose or Helm</h3><p>Compose for evaluation: about 6 GB and 4 CPUs for Docker, no disk-reader pod. Helm for Kubernetes: serve and worker pods, a graph snapshot volume, amd64 and arm64 images.</p></article>
+          <article><h3>Sizing is measured</h3><p>No whole-estate guarantee yet. One measured ClickHouse starting point for a large synthetic workload is 16 CPUs and 32 GiB.</p></article>
+        </div>
+        <nav class="arch-links" aria-label="Architecture documentation"><a href="https://docs.vulngraph.ai/architecture/">Architecture documentation</a><a href="https://docs.vulngraph.ai/security-hardening/">Security model</a><a href="https://docs.vulngraph.ai/agent-access/">Agent access and AI</a><a href="https://docs.vulngraph.ai/performance/sizing/">Benchmarks and sizing</a></nav>
       </div>
     </section>
     <section class="wrap section start" aria-labelledby="start-title">
