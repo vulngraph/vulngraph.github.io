@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Vulngraph is an open-source, self-hosted security graph and CSPM platform for product security, cloud security, and detection and response.">
+  <meta name="theme-color" content="#102825">
+  <title>Vulngraph — Open-source security graph and CSPM</title>
+  <link rel="canonical" href="https://vulngraph.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Vulngraph — Open-source security graph and CSPM">
+  <meta property="og:description" content="Connect cloud resources, identities, code and findings. Investigate exposure and respond with evidence.">
+  <meta property="og:url" content="https://vulngraph.github.io/">
+  <meta property="og:image" content="https://vulngraph.github.io/assets/social-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header wrap">
+    <a class="brand" href="./" aria-label="Vulngraph home"><img src="assets/mark.svg" width="36" height="36" alt="">vulngraph</a>
+    <nav aria-label="Main navigation">
+      <a href="#use-cases">Use cases</a>
+      <a href="https://docs.vulngraph.ai/">Docs</a>
+      <a href="https://github.com/vulngraph/vulngraph">GitHub</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <p class="eyebrow">OPEN SOURCE · SELF-HOSTED · APACHE-2.0</p>
+      <h1 id="hero-title">Security starts with<br>knowing what’s connected.</h1>
+      <p class="intro">Vulngraph is a security graph and CSPM platform. Connect your cloud resources,
+        identities, code and findings in one map. Investigate exposure, understand access,
+        and respond with evidence.</p>
+      <p class="audience">For product security, cloud security, and detection and response.</p>
+      <div class="actions">
+        <a class="button primary" href="https://docs.vulngraph.ai/getting-started/">Get started</a>
+        <a class="button" href="https://github.com/vulngraph/vulngraph">View on GitHub</a>
+      </div>
+      <p class="small">Run the core without an LLM. Add hosted or local AI when you need it.</p>
+    </section>
+
+    <figure class="product wrap">
+      <div class="product-bar"><span>THE GRAPH EXPLORER</span><a href="https://docs.vulngraph.ai/examples/">See more examples</a></div>
+      <img src="assets/supply-chain.png" width="2000" height="1432" alt="Vulngraph graph explorer linking a repository, running service, container image, vulnerable package and internet exposure.">
+      <figcaption>Actual product UI with synthetic demo data. Follow a package from source to an exposed service.</figcaption>
+    </figure>
+
+    <section class="wrap section" id="use-cases" aria-labelledby="questions-title">
+      <p class="eyebrow">QUESTIONS WORTH ANSWERING</p>
+      <h2 id="questions-title">Give your findings an architectural map.</h2>
+      <div class="questions">
+        <article>
+          <p class="label">Product security</p>
+          <h3>Where is this vulnerable package running?</h3>
+          <p>Trace software and repository declarations to workloads, their exposure and the identities they use.</p>
+          <a href="https://docs.vulngraph.ai/use-cases/product-security/">Explore the workflow</a>
+        </article>
+        <article>
+          <p class="label">Cloud security</p>
+          <h3>What can this exposed workload reach?</h3>
+          <p>Investigate posture findings alongside modeled network and identity paths, with the supporting observations.</p>
+          <a href="https://docs.vulngraph.ai/use-cases/cloud-security/">Explore the workflow</a>
+        </article>
+        <article>
+          <p class="label">Detection and response</p>
+          <h3>What changed, and what needs attention?</h3>
+          <p>Run scheduled graph detections, route alerts, investigate changes and review a supported response before approval.</p>
+          <a href="https://docs.vulngraph.ai/use-cases/detection-response/">Explore the workflow</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="principles" aria-labelledby="control-title">
+      <div class="wrap section">
+        <p class="eyebrow">INSPECT THE EVIDENCE. KEEP CONTROL.</p>
+        <h2 id="control-title">A security tool you can run and understand.</h2>
+        <div class="details">
+          <div><h3>Start read-only</h3><p>Use documented connector grants. Inspect observations and uncertainty. A person approves every supported state-changing response.</p><a href="https://docs.vulngraph.ai/security-hardening/">Security model</a></div>
+          <div><h3>Choose your interface</h3><p>Explore in the web UI, query with Cypher, or connect an agent to deterministic MCP tools. Model-powered features are optional.</p><a href="https://docs.vulngraph.ai/agent-access/">Agent access and AI</a></div>
+          <div><h3>Size from measurements</h3><p>Read the benchmarks, resource limits and workload details. Bounded correlation and measured query improvements make costs easier to investigate.</p><a href="https://docs.vulngraph.ai/performance/sizing/">Sizing and performance</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section start" aria-labelledby="start-title">
+      <div>
+        <p class="eyebrow">TRY IT WITH THE BUNDLED DEMO</p>
+        <h2 id="start-title">Start with a map you can explore.</h2>
+        <p>Run Vulngraph with Docker Compose, create your first user, and add the demo connector.
+          Then connect your own environment with the permissions you choose.</p>
+        <a class="button primary" href="https://docs.vulngraph.ai/getting-started/">Follow the quickstart</a>
+      </div>
+      <div class="terminal"><span>Docker Compose</span><pre><code>git clone https://github.com/vulngraph/vulngraph
+cd vulngraph/deploy/docker-compose
+docker compose up -d
+docker compose exec serve /graph user create \
+  --email you@example.com --role admin</code></pre></div>
+    </section>
+    <aside class="wrap scope">
+      <p>Vulngraph is pre-1.0. The graph models collected configuration, not every runtime event.
+        Scheduled collection and supported triggers update it; broader cloud event ingestion is on the
+        <a href="https://github.com/vulngraph/vulngraph/blob/main/ROADMAP.md">roadmap</a>.
+        See <a href="https://docs.vulngraph.ai/capabilities/">capabilities</a> and
+        <a href="https://docs.vulngraph.ai/known-limitations/">known limitations</a> for the current boundaries.</p>
+    </aside>
+  </main>
+  <footer class="wrap footer">
+    <span>Vulngraph · Apache-2.0</span>
+    <nav aria-label="Project links">
+      <a href="https://docs.vulngraph.ai/">Documentation</a>
+      <a href="https://github.com/vulngraph/vulngraph/blob/main/CONTRIBUTING.md">Contribute</a>
+      <a href="https://github.com/vulngraph/vulngraph/blob/main/SECURITY.md">Security</a>
+      <a href="https://github.com/vulngraph/vulngraph/discussions">Discussions</a>
+    </nav>
+  </footer>
+</body>
+</html>
