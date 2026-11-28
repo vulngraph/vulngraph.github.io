@@ -1,7 +1,7 @@
 # Vulngraph website
 
 The public website for [Vulngraph](https://github.com/vulngraph/vulngraph), an open-source
-security graph and CSPM platform for product security, cloud security, and detection and response.
+self-hosted security graph for your cloud, for product security, cloud security, and detection and response.
 
 The product documentation lives at [docs.vulngraph.ai](https://docs.vulngraph.ai/).
 Product bugs and feature requests belong in the
