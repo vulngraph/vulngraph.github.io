@@ -10,7 +10,9 @@ Product bugs and feature requests belong in the
 ## Development
 
 The website is static HTML and CSS. It has no package manager, application server,
-analytics, third-party fonts or client-side JavaScript.
+analytics, third-party fonts or client-side JavaScript. A cached star-count image from
+Shields.io displays the application repository's GitHub stars. That is the only external
+image request; the logo and product screenshots are served locally.
 
 ```sh
 python3 scripts/check-site.py
@@ -18,7 +20,9 @@ python3 -m http.server 8000 --directory site
 ```
 
 Open `http://localhost:8000`. Edit files under `site/`. Product screenshots use the
-application's bundled synthetic demo; they are not customer screenshots.
+application's bundled synthetic demo; they are not customer screenshots. The homepage's
+relationship illustration is an explanatory diagram, not live telemetry. Its mobile layout
+uses readable HTML labels. The product image links to the complete, uncropped screenshot.
 
 ## Publishing
 

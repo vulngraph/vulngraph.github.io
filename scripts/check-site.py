@@ -6,6 +6,7 @@ from urllib.parse import unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1] / "site"
+STAR_BADGE = "https://img.shields.io/github/stars/vulngraph/vulngraph?style=flat&label=stars&color=6ce3ca&labelColor=172326"
 
 
 class Page(HTMLParser):
@@ -49,7 +50,8 @@ for tag, attr, url in page.urls:
     parsed = urlsplit(url)
     if parsed.scheme or parsed.netloc:
         assert parsed.scheme == "https", f"Non-HTTPS destination: {url}"
-        assert tag != "img" and attr != "src", f"Assets must be local: {url}"
+        if tag == "img" or attr == "src":
+            assert url == STAR_BADGE, f"Only the public repository star badge may be external: {url}"
         continue
     if parsed.path:
         target = (ROOT / unquote(parsed.path)).resolve()
