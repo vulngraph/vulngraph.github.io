@@ -1,9 +1,14 @@
 name: Website
 
+# Publishes the website/ directory of vulngraph/vulngraph as vulngraph.ai.
+# The page is edited there, in the same pull request as the feature it
+# describes; this repository only deploys it. A scheduled run that finds the
+# published commit unchanged does not deploy.
+
 on:
+  schedule:
+    - cron: '17 * * * *'
   push:
-    branches: [main]
-  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -11,27 +16,46 @@ permissions:
   contents: read
 
 concurrency:
-  group: website-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: website
+  cancel-in-progress: false
 
 jobs:
-  check:
+  build:
     name: Website checks
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    outputs:
+      publish: ${{ steps.version.outputs.publish }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          repository: vulngraph/vulngraph
+          ref: main
+          fetch-depth: 0
           persist-credentials: false
       - run: python3 scripts/check-site.py
+      - name: Record the published commit
+        id: version
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          want="$(git log -1 --format=%H -- website)"
+          live="$(curl -fsS --max-time 30 https://vulngraph.ai/version.txt | tr -d '[:space:]' || true)"
+          printf '%s\n' "$want" > website/version.txt
+          if [ "$EVENT_NAME" = "schedule" ] && [ "$live" = "$want" ]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: steps.version.outputs.publish == 'true'
         with:
-          path: site
+          path: website
 
   deploy:
-    needs: check
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
