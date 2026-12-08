@@ -3,12 +3,15 @@ name: Website
 # Publishes the website/ directory of vulngraph/vulngraph as vulngraph.ai.
 # The page is edited there, in the same pull request as the feature it
 # describes; this repository only deploys it. A scheduled run that finds the
-# published commit unchanged does not deploy.
+# published commit unchanged does not deploy, and a pull request only runs the
+# checks.
 
 on:
   schedule:
     - cron: '17 * * * *'
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -16,13 +19,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: website
-  cancel-in-progress: false
+  group: website-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     name: Website checks
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -43,7 +45,9 @@ jobs:
           want="$(git log -1 --format=%H -- website)"
           live="$(curl -fsS --max-time 30 https://vulngraph.ai/version.txt | tr -d '[:space:]' || true)"
           printf '%s\n' "$want" > website/version.txt
-          if [ "$EVENT_NAME" = "schedule" ] && [ "$live" = "$want" ]; then
+          if [ "$EVENT_NAME" = "pull_request" ] || [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT_NAME" = "schedule" ] && [ "$live" = "$want" ]; then
             echo "publish=false" >> "$GITHUB_OUTPUT"
           else
             echo "publish=true" >> "$GITHUB_OUTPUT"
