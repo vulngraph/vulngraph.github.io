@@ -52,6 +52,17 @@ jobs:
           else
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
+      # The CDN in front of Pages caches site.css and assets/ for hours but not
+      # the HTML, so a redesign would serve new markup with old styles. Each
+      # local asset URL gets its content hash, so a changed file is a new URL.
+      - name: Fingerprint asset URLs
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          cd website
+          for f in site.css assets/*; do
+            h="$(sha256sum "$f" | cut -c1-12)"
+            sed -i "s#\"$f\"#\"$f?v=$h\"#g" ./*.html
+          done
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         if: steps.version.outputs.publish == 'true'
         with:
